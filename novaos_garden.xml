@@ -1,3 +1,6 @@
+  <!-- MindTheGapps (Android 14 / LineageOS 21.0) -->
+  <remote name="gitlab" fetch="https://gitlab.com" />
+  <project path="vendor/gapps" name="MindTheGapps/vendor_gapps" remote="gitlab" revision="tau" clone-depth="1" />
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
   <!-- NovaOS Resmi Xiaomi Garden (Redmi 10A) Cihaz Agaci -->
