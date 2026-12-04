@@ -1,16 +1,18 @@
-  <!-- MindTheGapps (Android 14 / LineageOS 21.0) -->
-  <remote name="gitlab" fetch="https://gitlab.com" />
-  <project path="vendor/gapps" name="MindTheGapps/vendor_gapps" remote="gitlab" revision="tau" clone-depth="1" />
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
   <!-- NovaOS Resmi Xiaomi Garden (Redmi 10A) Cihaz Agaci -->
   <project path="device/xiaomi/garden" name="omerhasanceylan-netizen/device_xiaomi_garden" remote="github" revision="main" />
 
   <!-- Redmi 10A / Blossom Ozel Suruculeri (Vendor Blobs) -->
-  <project path="vendor/xiaomi/blossom" name="Redmi-MT6765/vendor_xiaomi_dandelion" remote="github" revision="eleven" />
+  <project path="vendor/xiaomi/blossom" name="Redmi-MT6765/vendor_xiaomi_dandelion" remote="github" revision="lineage-21" />
 
   <!-- Linux Cekirdek (Kernel) Kaynaklari -->
   <project path="kernel/xiaomi/garden" name="dandelion64-Archives/android_kernel_xiaomi_dandelion" remote="github" revision="main" />
+
   <!-- NovaOS Ana Vendor ve Navo The Cat -->
   <project path="vendor/novaos" name="omerhasanceylan-netizen/vendor_novaos" remote="github" revision="main" />
+
+  <!-- MindTheGapps (Android 14 / LineageOS 21.0) -->
+  <remote name="gitlab" fetch="https://gitlab.com" />
+  <project path="vendor/gapps" name="MindTheGapps/vendor_gapps" remote="gitlab" revision="tau" clone-depth="1" />
 </manifest>
