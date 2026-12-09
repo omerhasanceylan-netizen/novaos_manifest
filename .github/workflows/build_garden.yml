@@ -29,14 +29,12 @@ jobs:
 
       - name: LineageOS 21 ve NovaOS Manifest Senkronizasyonu
         working-directory: /mnt/novaos
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          M_HOST="github.com"
-          M_PATH="LineageOS/android.git"
-          L_HOST="https://githubusercontent.com"
-          L_PATH="omerhasanceylan-netizen/novaos_manifest/main/novaos_garden.xml"
-          repo init -u "https://${M_HOST}/${M_PATH}" -b lineage-21.0 --git-lfs --depth=1
+          repo init -u https://github.com -b lineage-21.0 --depth=1
           mkdir -p .repo/local_manifests
-          curl -sL "https://${L_HOST}/${L_PATH}" -o .repo/local_manifests/novaos_garden.xml
+          gh api repos/omerhasanceylan-netizen/novaos_manifest/contents/novaos_garden.xml -H "Accept: application/vnd.github.raw" > .repo/local_manifests/novaos_garden.xml
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
       - name: NovaOS Derlemesini Baslat
