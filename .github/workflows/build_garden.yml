@@ -27,13 +27,16 @@ jobs:
           git config --global user.email "builder@novaos.org"
           git config --global color.ui false
 
-      - name: LineageOS 21 + NovaOS Manifest Senkronizasyonu
+          - name: LineageOS 21 + NovaOS Manifest Senkronizasyonu
         working-directory: /mnt/novaos
         run: |
-          repo init -u https://github.com -b lineage-21.0 --git-lfs --depth=1
+          MANIFEST_URL="https://github.com"
+          LOCAL_URL="https://githubusercontent.com"
+          repo init -u "$MANIFEST_URL" -b lineage-21.0 --git-lfs --depth=1
           mkdir -p .repo/local_manifests
-          curl -sL https://githubusercontent.com -o .repo/local_manifests/novaos_garden.xml
+          curl -sL "$LOCAL_URL" -o .repo/local_manifests/novaos_garden.xml
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+
 
       - name: NovaOS Derlemesini Başlat
         working-directory: /mnt/novaos
