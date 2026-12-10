@@ -32,7 +32,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          repo init -u https://github.com -b lineage-21.0 --depth=1
+          REPO_HOST="github.com"
+          repo init -u "https://${REPO_HOST}/LineageOS/android.git" -b lineage-21.0 --depth=1
           mkdir -p .repo/local_manifests
           gh api repos/omerhasanceylan-netizen/novaos_manifest/contents/novaos_garden.xml -H "Accept: application/vnd.github.raw" > .repo/local_manifests/novaos_garden.xml
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
