@@ -42,7 +42,7 @@ jobs:
           GH="github.com"
           RAW="raw.githubusercontent.com"
 
-          repo init -u "https://${GH}/LineageOS/android.git" -b lineage-21.0 --depth=1 --partial-clone --clone-filter=blob:limit=10M
+          repo init -u "https://${GH}/LineageOS/android.git" -b lineage-21.0 --depth=1 
           mkdir -p .repo/local_manifests
           curl -fsSL "https://${RAW}/AndyYan/lineage_build_unified/lineage-21.0-td/local_manifests_treble/manifest.xml" -o .repo/local_manifests/treble.xml
           cat << 'EOF' > .repo/local_manifests/novaos_gsi.xml
