@@ -27,7 +27,7 @@ jobs:
 
       - name: Git Yapilandirmasi
         run: |
-          git lfs install
+          git lfs install --skip-repo
           git config --global user.name "NovaOS Builder"
           git config --global user.email "builder@novaos.org"
           git config --global color.ui false
@@ -39,11 +39,11 @@ jobs:
           TMPDIR: /mnt/tmp
         run: |
           REPO_HOST="github.com"
-          repo init -u "https://${REPO_HOST}/LineageOS/android.git" -b lineage-21.0 --depth=1 --git-lfs
+          repo init -u "https://${REPO_HOST}/LineageOS/android.git" -b lineage-21.0 --depth=1
           mkdir -p .repo/local_manifests
           gh api repos/omerhasanceylan-netizen/novaos_manifest/contents/novaos_garden.xml -H "Accept: application/vnd.github.raw" > .repo/local_manifests/novaos_garden.xml
           for i in 1 2 3; do
-            repo sync -c -j2 --force-sync --no-clone-bundle --no-tags --optimized-fetch && break || sleep 15
+            repo sync -c -j2 --force-sync --no-clone-bundle --no-tags --optimized-fetch && break || { rm -rf platform/prebuilts/rust .repo/projects/platform/prebuilts/rust.git; sleep 10; }
           done
           rm -rf .repo
 
