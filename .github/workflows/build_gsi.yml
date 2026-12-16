@@ -40,11 +40,10 @@ jobs:
         run: |
           ln -s /home/runner/repo_store .repo
           GH="github.com"
-          RAW="raw.githubusercontent.com"
-
-          repo init -u "https://${GH}/LineageOS/android.git" -b lineage-21.0 --depth=1 
+          repo init -u "https://${GH}/LineageOS/android.git" -b lineage-21.0 --depth=1
           mkdir -p .repo/local_manifests
-          curl -fsSL "https://${RAW}/AndyYan/lineage_build_unified/lineage-21.0-td/local_manifests_treble/manifest.xml" -o .repo/local_manifests/treble.xml
+          git clone --depth=1 -b lineage-21.0-td "https://${GH}/AndyYan/lineage_build_unified.git" /tmp/treble_unified
+          cp /tmp/treble_unified/local_manifests_treble/*.xml .repo/local_manifests/
           cat << 'EOF' > .repo/local_manifests/novaos_gsi.xml
           <?xml version="1.0" encoding="UTF-8"?>
           <manifest>
@@ -65,19 +64,16 @@ jobs:
           TMPDIR: /mnt/tmp
         run: |
           export USE_CCACHE=0
-          RAW="raw.githubusercontent.com"
-          bash -c "$(curl -fsSL https://${RAW}/AndyYan/lineage_build_unified/lineage-21.0-td/apply-patches.sh)" || true
+          bash /tmp/treble_unified/apply-patches.sh || true
           source build/envsetup.sh
           lunch treble_arm64_bgN-userdebug
-          mka systemimage -j$(nproc --all)
-          cd /home/runner/out/novaos/target/product/tdgsi_arm64_ab
-          xz -6 -T0 -c system.img > NovaOS-1.0-Burger-GSI-arm64-bgN-${{ github.run_number }}.img.xz
+          mka bacon -j$(nproc --all)
 
-      - name: NovaOS GSI Imajini Yayinla
+      - name: NovaOS GSI Paketini Yayinla
         uses: softprops/action-gh-release@v2
         if: success()
         with:
           tag_name: NovaOS-1.0-Burger-GSI-${{ github.run_number }}
-          files: /home/runner/out/novaos/target/product/tdgsi_arm64_ab/*.img.xz
+          files: /home/runner/out/novaos/target/product/tdgsi_arm64_ab/*.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
