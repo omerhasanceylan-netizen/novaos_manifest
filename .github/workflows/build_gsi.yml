@@ -40,7 +40,8 @@ jobs:
         run: |
           ln -s /home/runner/repo_store .repo
           GH="github.com"
-          RAW="https://githubusercontent.com"
+          RAW="raw.githubusercontent.com"
+
           repo init -u "https://${GH}/LineageOS/android.git" -b lineage-21.0 --depth=1 --partial-clone --clone-filter=blob:limit=10M
           mkdir -p .repo/local_manifests
           curl -fsSL "https://${RAW}/AndyYan/lineage_build_unified/lineage-21.0-td/local_manifests_treble/manifest.xml" -o .repo/local_manifests/treble.xml
@@ -64,7 +65,7 @@ jobs:
           TMPDIR: /mnt/tmp
         run: |
           export USE_CCACHE=0
-          RAW="https://githubusercontent.com"
+          RAW="raw.githubusercontent.com"
           bash -c "$(curl -fsSL https://${RAW}/AndyYan/lineage_build_unified/lineage-21.0-td/apply-patches.sh)" || true
           source build/envsetup.sh
           lunch treble_arm64_bgN-userdebug
