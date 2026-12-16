@@ -1,0 +1,79 @@
+name: Build NovaOS 1.0 Burger GSI (Source)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build_gsi:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+
+    steps:
+      - name: 128 GB Birlesik Disk Alanini Hazirla
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /swapfile
+          sudo rm -rf /usr/share/dotnet /usr/share/swift /usr/local/lib/android /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache
+          sudo docker image prune --all --force || true
+          sudo apt-get clean
+          sudo mkdir -p /mnt/novaos /mnt/tmp /home/runner/out /home/runner/repo_store
+          sudo chown -R $USER:$USER /mnt/novaos /mnt/tmp /home/runner/out /home/runner/repo_store
+          df -h
+
+      - name: Derleme Paketlerini Kur
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick lib32readline-dev lib32z1-dev libelf-dev liblz4-tool libncurses-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python-is-python3 repo
+
+      - name: Git Yapilandirmasi
+        run: |
+          git lfs install --skip-repo
+          git config --global user.name "NovaOS Builder"
+          git config --global user.email "builder@novaos.org"
+          git config --global color.ui false
+
+      - name: LineageOS 21 GSI ve NovaOS Kaynaklarini Indir
+        working-directory: /mnt/novaos
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TMPDIR: /mnt/tmp
+        run: |
+          ln -s /home/runner/repo_store .repo
+          repo init -u "https://github.com" -b lineage-21.0 --depth=1 --partial-clone --clone-filter=blob:limit=10M
+          mkdir -p .repo/local_manifests
+          curl -fsSL "https://githubusercontent.com" -o .repo/local_manifests/treble.xml
+          cat << 'EOF' > .repo/local_manifests/novaos_gsi.xml
+          <?xml version="1.0" encoding="UTF-8"?>
+          <manifest>
+            <project path="vendor/novaos" name="omerhasanceylan-netizen/vendor_novaos" remote="github" revision="main" />
+            <remote name="gitlab" fetch="https://gitlab.com" />
+            <project path="vendor/gapps" name="MindTheGapps/vendor_gapps" remote="gitlab" revision="tau" clone-depth="1" />
+          </manifest>
+          EOF
+          for i in 1 2 3; do
+            repo sync -c -j4 --force-sync --no-clone-bundle --no-tags --optimized-fetch && break || sleep 10
+          done
+          rm -rf /mnt/novaos/.repo /home/runner/repo_store
+
+      - name: Treble Yamalari ve NovaOS 1.0 Burger GSI Derlemesi
+        working-directory: /mnt/novaos
+        env:
+          OUT_DIR_COMMON_BASE: /home/runner/out
+          TMPDIR: /mnt/tmp
+        run: |
+          export USE_CCACHE=0
+          bash -c "$(curl -fsSL https://githubusercontent.com)" || true
+          source build/envsetup.sh
+          lunch treble_arm64_bgN-userdebug
+          mka systemimage -j$(nproc --all)
+          cd /home/runner/out/novaos/target/product/tdgsi_arm64_ab
+          xz -6 -T0 -c system.img > NovaOS-1.0-Burger-GSI-arm64-bgN-${{ github.run_number }}.img.xz
+
+      - name: NovaOS GSI Imajini Yayinla
+        uses: softprops/action-gh-release@v2
+        if: success()
+        with:
+          tag_name: NovaOS-1.0-Burger-GSI-${{ github.run_number }}
+          files: /home/runner/out/novaos/target/product/tdgsi_arm64_ab/*.img.xz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
