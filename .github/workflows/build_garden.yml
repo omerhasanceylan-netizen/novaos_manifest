@@ -9,15 +9,15 @@ jobs:
     timeout-minutes: 360
 
     steps:
-      - name: Cift Disk Alanini Hazirla (150 GB)
+      - name: 128 GB Birlesik Disk Alanini Hazirla
         run: |
           sudo swapoff -a || true
           sudo rm -f /swapfile
           sudo rm -rf /usr/share/dotnet /usr/share/swift /usr/local/lib/android /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache
           sudo docker image prune --all --force || true
           sudo apt-get clean
-          sudo mkdir -p /mnt/novaos /mnt/tmp /home/runner/out
-          sudo chown -R $USER:$USER /mnt/novaos /mnt/tmp /home/runner/out
+          sudo mkdir -p /mnt/novaos /mnt/tmp /home/runner/out /home/runner/repo_cache/projects /home/runner/repo_cache/project-objects
+          sudo chown -R $USER:$USER /mnt/novaos /mnt/tmp /home/runner/out /home/runner/repo_cache
           df -h
 
       - name: Derleme Paketlerini Kur
@@ -32,20 +32,22 @@ jobs:
           git config --global user.email "builder@novaos.org"
           git config --global color.ui false
 
-      - name: LineageOS 21 ve NovaOS Manifest Senkronizasyonu
+      - name: LineageOS 21 ve NovaOS Manifest Senkronizasyonu (128 GB)
         working-directory: /mnt/novaos
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TMPDIR: /mnt/tmp
         run: |
-          REPO_HOST="github.com"
-          repo init -u "https://${REPO_HOST}/LineageOS/android.git" -b lineage-21.0 --depth=1
+          mkdir -p .repo
+          ln -s /home/runner/repo_cache/projects .repo/projects
+          ln -s /home/runner/repo_cache/project-objects .repo/project-objects
+          repo init -u "https://github.com" -b lineage-21.0 --depth=1
           mkdir -p .repo/local_manifests
           gh api repos/omerhasanceylan-netizen/novaos_manifest/contents/novaos_garden.xml -H "Accept: application/vnd.github.raw" > .repo/local_manifests/novaos_garden.xml
           for i in 1 2 3; do
-            repo sync -c -j2 --force-sync --no-clone-bundle --no-tags --optimized-fetch && break || { rm -rf platform/prebuilts/rust .repo/projects/platform/prebuilts/rust.git; sleep 10; }
+            repo sync -c -j4 --force-sync --no-clone-bundle --no-tags --optimized-fetch && break || { rm -rf platform/prebuilts/rust /home/runner/repo_cache/projects/platform/prebuilts/rust.git; sleep 10; }
           done
-          rm -rf .repo
+          rm -rf .repo /home/runner/repo_cache
 
       - name: NovaOS Derlemesini Baslat
         working-directory: /mnt/novaos
